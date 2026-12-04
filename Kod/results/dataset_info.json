@@ -1,0 +1,12 @@
+{
+  "n_rows": 7043,
+  "n_columns": 21,
+  "n_features_raw": 19,
+  "file_kb": 947.7,
+  "duplicates": 0,
+  "nan_open": 0,
+  "nan_hidden_totalcharges": 11,
+  "churn_yes": 1869,
+  "churn_no": 5174,
+  "churn_rate": 0.2654
+}

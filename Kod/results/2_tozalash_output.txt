@@ -1,0 +1,8 @@
+﻿Boshlang'ich o'lcham: (7043, 21)
+Tozalashdan oldin NaN: 11 (TotalCharges: 11 )
+Tozalashdan keyin NaN: 0
+Kodlanadigan kategorial ustunlar: 15
+Kodlashdan keyingi belgilar soni: 30
+O'qitish: 5634 ta, test: 1409 ta
+Ketish ulushi  o'qitish: 26.54%  test: 26.54%
+Tayyor ma'lumotlar saqlandi: Kod\data\processed

@@ -1,0 +1,15 @@
+﻿O'qitish: (5634, 30), test: (1409, 30)
+Random Forest sozlanmoqda...
+XGBoost sozlanmoqda...
+LightGBM sozlanmoqda...
+       model  cv_roc_auc  roc_auc  pr_auc  f1@0.5  recall@0.5  precision@0.5  threshold  f1@thr  recall@thr  precision@thr
+      LogReg      0.8459   0.8415  0.6328  0.6130      0.7834         0.5034     0.5732  0.6196      0.7273         0.5397
+RandomForest      0.8477   0.8451  0.6571  0.6341      0.7995         0.5255     0.5356  0.6274      0.7540         0.5371
+     XGBoost      0.8500   0.8479  0.6665  0.6286      0.8102         0.5136     0.5514  0.6281      0.7701         0.5304
+    LightGBM      0.8496   0.8483  0.6612  0.6233      0.8075         0.5076     0.5678  0.6322      0.7513         0.5456
+        mijozlar  haqiqiy_ketish_foizi  ortacha_ehtimol  oylik_tolov
+risk                                                                
+Past        3314                  5.19            0.135       54.107
+O'rta       1755                 26.78            0.510       69.331
+Yuqori      1974                 62.16            0.789       78.587
+Tayyor. Eng yaxshi model: LightGBM

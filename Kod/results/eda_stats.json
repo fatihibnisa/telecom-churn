@@ -1,0 +1,35 @@
+{
+  "Contract": {
+    "Month-to-month": 42.71,
+    "One year": 11.27,
+    "Two year": 2.83
+  },
+  "InternetService": {
+    "DSL": 18.96,
+    "Fiber optic": 41.89,
+    "No": 7.4
+  },
+  "PaymentMethod": {
+    "Bank transfer (automatic)": 16.71,
+    "Credit card (automatic)": 15.24,
+    "Electronic check": 45.29,
+    "Mailed check": 19.11
+  },
+  "SeniorCitizen": {
+    "0": 23.61,
+    "1": 41.68
+  },
+  "TechSupport": {
+    "No": 41.64,
+    "No internet service": 7.4,
+    "Yes": 15.17
+  },
+  "tenure_mean_by_churn": {
+    "No": 37.57,
+    "Yes": 17.98
+  },
+  "monthly_mean_by_churn": {
+    "No": 61.27,
+    "Yes": 74.44
+  }
+}

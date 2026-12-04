@@ -1,0 +1,18 @@
+{
+  "parametrlar": {
+    "clv_oylar": 24,
+    "marja": 0.3,
+    "kampaniya_xarajati_mijozga": 25.0,
+    "muvaffaqiyat_ehtimoli": 0.3
+  },
+  "eng_yaxshi_chegara": 0.15,
+  "natija": {
+    "chegara": 0.15,
+    "kontaktlar": 4995.0,
+    "xarajat": 124875.0,
+    "saqlangan_daromad": 439569.99,
+    "sof_foyda": 314694.99,
+    "ROI_%": 252.01
+  },
+  "izoh": "CLV parametrlari taxminiy ssenariy; real kompaniya ma'lumotlari bilan almashtirilishi kerak."
+}

@@ -1,0 +1,14 @@
+{
+  "best_model": "LightGBM",
+  "threshold": 0.5678,
+  "confusion_matrix[[TN,FP],[FN,TP]]": [
+    [
+      801,
+      234
+    ],
+    [
+      93,
+      281
+    ]
+  ]
+}

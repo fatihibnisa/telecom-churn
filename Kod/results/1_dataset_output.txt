@@ -1,0 +1,36 @@
+﻿Yuklanmoqda: https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv
+
+=== Umumiy ma'lumot ===
+Qatorlar soni (abonentlar): 7043
+Ustunlar soni: 21
+Fayl hajmi: 947.7 KB
+Takrorlangan qatorlar: 0
+
+=== Ustun turlari ===
+str        18
+int64       2
+float64     1
+
+=== NaN (bo'sh) qiymatlar ===
+Ochiq NaN lar jami: 0
+TotalCharges dagi yashirin bo'sh qiymatlar: 11
+Ularning tenure qiymati: [0]
+
+=== Maqsad ustuni (Churn) ===
+Churn
+No     5174
+Yes    1869
+Ketish ulushi: 26.54%
+
+=== Sonli ustunlar statistikasi ===
+        tenure  MonthlyCharges  TotalCharges
+count  7043.00         7043.00       7032.00
+mean     32.37           64.76       2283.30
+std      24.56           30.09       2266.77
+min       0.00           18.25         18.80
+25%       9.00           35.50        401.45
+50%      29.00           70.35       1397.48
+75%      55.00           89.85       3794.74
+max      72.00          118.75       8684.80
+
+Grafiklar saqlandi: Visual\Rasmlar\1_Dataset

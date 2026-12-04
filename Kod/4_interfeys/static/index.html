@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChurnGuard — mijozlar ketishini bashorat qilish</title>
+<style>
+  :root { --bg:#f6f2f9; --card:#fff; --ink:#2b1b3d; --muted:#8a7a99; --line:#efe6f4; --track:#f3e9f7; --hover:rgba(171,71,188,.07);
+          --p1:#7b1fa2; --p2:#ab47bc; --pink:#ec407a; --soft:#f3e5f5; --low:#26a69a; --mid:#ffa726; --high:#e53935; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:14px "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  .app { display:grid; grid-template-columns:230px 1fr; height:100vh; }
+  aside { background:linear-gradient(180deg,#4a148c,#7b1fa2 55%,#ad1457); color:#fff; padding:20px 14px; display:flex; flex-direction:column; }
+  .brand { display:flex; gap:10px; align-items:center; padding:0 6px 22px; }
+  .logo { width:38px; height:38px; border-radius:11px; background:rgba(255,255,255,.18); display:grid; place-items:center; flex:none; }
+  .brand b { font-size:1.1rem; display:block; } .brand small { opacity:.75; font-size:.72rem; }
+  .menu a { display:flex; gap:11px; align-items:center; padding:11px 12px; border-radius:11px; color:rgba(255,255,255,.82); font-weight:600; margin-bottom:3px; cursor:pointer; }
+  .menu a:hover { background:rgba(255,255,255,.12); color:#fff; }
+  .menu a.on { background:#fff; color:var(--p1); box-shadow:0 6px 16px rgba(0,0,0,.18); }
+  .menu svg { width:19px; height:19px; flex:none; }
+  .foot { margin-top:auto; font-size:.72rem; opacity:.78; border-top:1px solid rgba(255,255,255,.2); padding:12px 6px 0; line-height:1.55; }
+  main { padding:18px 24px; overflow:auto; display:flex; flex-direction:column; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px; flex-wrap:wrap; }
+  .top h1 { margin:0; font-size:1.35rem; } .top p { margin:2px 0 0; color:var(--muted); font-size:.85rem; }
+  .chip { background:var(--card); color:var(--p1); padding:7px 14px; border-radius:999px; font-weight:600; font-size:.8rem; box-shadow:0 2px 10px rgba(123,31,162,.08); }
+  .page { display:none; } .page.on { display:flex; flex-direction:column; flex:1; min-height:0; }
+  .card { background:var(--card); border-radius:16px; padding:16px 18px; box-shadow:0 2px 12px rgba(123,31,162,.07); display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .card h3 { margin:0; font-size:.98rem; } .sub { color:var(--muted); font-size:.78rem; margin:2px 0 10px; }
+  .chart { position:relative; flex:1; min-height:160px; }
+  .chart canvas { position:absolute; inset:0; }
+  .tip { position:absolute; pointer-events:none; opacity:0; background:#2b1b3d; color:#fff; padding:8px 10px; border-radius:9px; font-size:.78rem; line-height:1.5; box-shadow:0 6px 18px rgba(0,0,0,.2); transition:opacity .12s; white-space:nowrap; z-index:5; }
+  .tip .tt { font-weight:700; margin-bottom:2px; } .tip .tn { opacity:.75; margin-top:3px; white-space:normal; max-width:230px; }
+  .tip i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+
+  /* bosh sahifa bitta ekranga sig'adi */
+  .dash { display:grid; grid-template-columns:1.05fr 1fr; grid-template-rows:auto 1fr 1fr; gap:14px; flex:1; min-height:560px; }
+  .kpis { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .kpi { background:var(--card); border-radius:16px; padding:14px 16px; box-shadow:0 2px 12px rgba(123,31,162,.07); display:flex; gap:12px; align-items:center; cursor:pointer; transition:transform .15s, box-shadow .15s; border:1.5px solid transparent; }
+  .kpi:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(123,31,162,.14); border-color:var(--soft); }
+  .kpi .ic { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:1.2rem; flex:none; }
+  .kpi b { font-size:1.3rem; display:block; } .kpi span { color:var(--muted); font-size:.78rem; }
+
+  .quick { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; }
+  .quick .res { grid-column:1 / -1; display:flex; align-items:center; gap:14px; background:var(--soft); border-radius:12px; padding:10px 14px; }
+  .quick .res b { font-size:1.9rem; }
+  label { display:block; font-size:.76rem; color:var(--muted); margin-bottom:5px; font-weight:600; }
+  select, input[type=text] { width:100%; padding:9px 11px; border:1.5px solid var(--line); border-radius:10px; font-size:.9rem; background:#fff; color:var(--ink); }
+  select:focus, input:focus { outline:none; border-color:var(--p2); }
+  input[type=range] { width:100%; accent-color:var(--p1); }
+  .badge { display:inline-block; padding:4px 10px; border-radius:999px; font-size:.76rem; font-weight:700; color:#fff; }
+  .b-low { background:var(--low); } .b-mid { background:var(--mid); } .b-high { background:var(--high); }
+  .link { color:var(--p1); font-weight:700; cursor:pointer; font-size:.82rem; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .grid-form { display:grid; grid-template-columns:1.1fr 1fr; gap:14px; flex:1; min-height:0; }
+  .form { display:grid; grid-template-columns:1fr 1fr; gap:12px 14px; }
+  .tgl { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tg { display:flex; align-items:center; justify-content:space-between; border:1.5px solid var(--line); border-radius:10px; padding:8px 11px; cursor:pointer; font-size:.86rem; margin:0; color:var(--ink); font-weight:500; }
+  .tg input { display:none; }
+  .sw { width:36px; height:20px; border-radius:20px; background:#ddd; position:relative; transition:.2s; flex:none; }
+  .sw::after { content:""; position:absolute; width:14px; height:14px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.2s; }
+  .tg input:checked + .sw { background:var(--p2); } .tg input:checked + .sw::after { left:19px; }
+  .btn { background:linear-gradient(90deg,var(--p1),var(--pink)); color:#fff; border:0; border-radius:11px; padding:11px 20px; font-weight:700; cursor:pointer; }
+  .btn.ghost { background:var(--soft); color:var(--p1); }
+  .reason { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:.88rem; }
+  .reason .nm { flex:1; } .bar { height:8px; border-radius:6px; background:var(--track); overflow:hidden; } .bar i { display:block; height:100%; border-radius:6px; }
+  .up { color:var(--high); font-weight:700; font-size:.8rem; width:92px; text-align:right; } .down { color:var(--low); font-weight:700; font-size:.8rem; width:92px; text-align:right; }
+  .advice { background:var(--soft); border-radius:12px; padding:12px; margin-top:12px; font-size:.88rem; }
+  .gauge { height:170px; position:relative; }
+
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:.74rem; text-transform:uppercase; padding:9px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; }
+  td { padding:9px; border-bottom:1px solid var(--line); }
+  tbody tr:hover { background:var(--hover); }
+  tr.best td { background:#faf0fd; font-weight:700; }
+  .scroll { overflow:auto; flex:1; min-height:0; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+  .seg { display:flex; background:var(--soft); border-radius:11px; padding:3px; }
+  .seg button { border:0; background:none; padding:7px 13px; border-radius:9px; font-weight:700; color:var(--p1); cursor:pointer; }
+  .seg button.on { background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .eco { display:grid; grid-template-columns:1.6fr 1fr; gap:14px; flex:1; min-height:0; }
+  .eco-out { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px; }
+  .eco-out div { background:var(--soft); border-radius:11px; padding:10px; } .eco-out b { display:block; font-size:1.12rem; color:var(--p1); } .eco-out span { font-size:.74rem; color:var(--muted); }
+  .help { background:#fff8e1; border-left:4px solid var(--mid); padding:9px 13px; border-radius:8px; font-size:.84rem; margin-bottom:12px; }
+  .slider { margin-bottom:14px; }
+  .info p { margin:6px 0; line-height:1.55; font-size:.9rem; }
+  .livebadge { background:#fff; color:var(--high); font-size:.6rem; font-weight:800; padding:2px 6px; border-radius:6px; margin-left:auto; animation:blink 1.6s infinite; }
+  .menu a.on .livebadge { background:var(--high); color:#fff; }
+  @keyframes blink { 50% { opacity:.45; } }
+  .live-grid { display:grid; grid-template-columns:1.2fr 1fr; grid-template-rows:auto minmax(250px,1fr) minmax(230px,1fr); gap:14px; flex:1; min-height:640px; }
+  .live-grid .kpis { grid-column:1 / -1; }
+  .side-card { overflow:auto; }
+  .drop { border:2px dashed #e1cfe9; border-radius:12px; padding:12px; text-align:center; color:var(--muted); cursor:pointer; margin-bottom:10px; font-size:.82rem; transition:.15s; }
+  .drop b { color:var(--ink); } .drop:hover, .drop.over { border-color:var(--p2); background:var(--hover); }
+  .btn.wide { width:100%; margin-bottom:8px; } .btn:disabled { opacity:.5; cursor:wait; }
+  .folder { font-size:.77rem; color:var(--muted); background:var(--soft); border-radius:9px; padding:8px 10px; margin:4px 0 10px; } .folder code { color:var(--p1); }
+  .state { font-size:.8rem; color:var(--muted); line-height:1.7; margin-bottom:8px; } .state b { color:var(--ink); }
+  .ok { color:var(--low); font-weight:700; } .bad { color:var(--high); font-weight:700; }
+  .reasons { font-size:.76rem; color:var(--muted); }
+  .badge, td b { white-space:nowrap; }
+  .toast { position:fixed; right:22px; bottom:22px; background:#2b1b3d; color:#fff; padding:12px 16px; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.25); opacity:0; transform:translateY(10px); transition:.25s; z-index:20; max-width:400px; font-size:.86rem; }
+  .toast.show { opacity:1; transform:none; }
+  @media (max-width:1100px) { .app { grid-template-columns:1fr; height:auto; } aside { display:none; } .dash, .grid2, .grid-form, .eco { grid-template-columns:1fr; } .kpis, .eco-out { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><b>ChurnGuard</b><small>Mijozlarni saqlab qolish</small></div></div>
+    <nav class="menu" id="menu">
+      <a data-p="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Bosh sahifa</a>
+      <a data-p="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7"/></svg>Monitoring <span class="livebadge">LIVE</span></a>
+      <a data-p="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Mijozni tekshirish</a>
+      <a data-p="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Xavfli mijozlar</a>
+      <a data-p="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Kampaniya foydasi</a>
+      <a data-p="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Model haqida</a>
+    </nav>
+    <div class="foot">IBM Telco · 7 043 abonent<br>LightGBM + SHAP</div>
+  </aside>
+
+  <main>
+    <div class="top"><div><h1 id="title"></h1><p id="subtitle"></p></div><span class="chip" id="chip">Yuklanmoqda...</span></div>
+
+    <section class="page" id="p0">
+      <div class="dash">
+        <div class="kpis" id="kpis"></div>
+        <div class="card"><h3>Xavf guruhlari</h3><p class="sub">Guruh ustiga olib boring · bosing — o'sha guruh ro'yxati ochiladi</p><div class="chart" id="cDonut"></div></div>
+        <div class="card"><h3>⚡ Tezkor tekshiruv</h3><p class="sub">Parametrlarni o'zgartiring — xavf darhol qayta hisoblanadi</p>
+          <div class="quick">
+            <div><label>Shartnoma</label><select id="qC"><option value="Month-to-month">Oyma-oy</option><option value="One year">1 yillik</option><option value="Two year">2 yillik</option></select></div>
+            <div><label>Internet</label><select id="qI"><option value="Fiber optic">Optik tola</option><option value="DSL">DSL</option><option value="No">Yo'q</option></select></div>
+            <div><label>Mijoz bo'lgan muddat: <b id="qTv">6</b> oy</label><input type="range" id="qT" min="0" max="72" value="6"></div>
+            <div><label>Oylik to'lov: <b id="qMv">75</b> $</label><input type="range" id="qM" min="18" max="120" value="75"></div>
+            <div class="res"><b id="qP">—</b><div style="flex:1"><span id="qG"></span><div class="note" id="qR" style="font-size:.8rem;color:var(--muted);margin-top:4px"></div></div><span class="link" onclick="show(1)">Batafsil →</span></div>
+          </div></div>
+        <div class="card"><h3>Mijoz nima uchun ketadi?</h3><p class="sub">Eng ta'sirli 8 ta omil (SHAP) · ustiga olib boring</p><div class="chart" id="cShap"></div></div>
+        <div class="card"><h3>Guruhlarda haqiqiy ketish ulushi</h3><p class="sub">Model guruhlari real natijaga qanchalik mos</p><div class="chart" id="cGroups"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="p1">
+      <div class="grid-form">
+        <div class="card">
+          <h3>Abonent ma'lumotlari</h3><p class="sub">Maydonlarni to'ldiring va "Xavfni hisoblash" ni bosing</p>
+          <div class="form">
+            <div><label>Mijoz bo'lgan muddat: <b id="tV">5</b> oy</label><input type="range" id="tenure" min="0" max="72" value="5" oninput="tV.textContent=this.value"></div>
+            <div><label>Oylik to'lov: <b id="mV">80</b> $</label><input type="range" id="mc" min="18" max="120" value="80" oninput="mV.textContent=this.value"></div>
+            <div><label>Shartnoma turi</label><select id="contract"><option value="Month-to-month">Oyma-oy</option><option value="One year">1 yillik</option><option value="Two year">2 yillik</option></select></div>
+            <div><label>Internet xizmati</label><select id="internet"><option value="Fiber optic">Optik tola</option><option value="DSL">DSL</option><option value="No">Internet yo'q</option></select></div>
+            <div class="tgl">
+              <label class="tg">Texnik yordam<input type="checkbox" id="tech"><span class="sw"></span></label>
+              <label class="tg">Onlayn xavfsizlik<input type="checkbox" id="sec"><span class="sw"></span></label>
+              <label class="tg">Elektron hisob-varaq<input type="checkbox" id="pap" checked><span class="sw"></span></label>
+              <label class="tg">Elektron chek to'lovi<input type="checkbox" id="ech" checked><span class="sw"></span></label>
+              <label class="tg">Keksa abonent (65+)<input type="checkbox" id="sen"><span class="sw"></span></label>
+              <label class="tg">Turmush o'rtog'i bor<input type="checkbox" id="par"><span class="sw"></span></label>
+              <label class="tg">Qaramog'idagilar bor<input type="checkbox" id="dep"><span class="sw"></span></label>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="predict()">Xavfni hisoblash</button><button class="btn ghost" onclick="example(true)">Misol: xavfli mijoz</button><button class="btn ghost" onclick="example(false)">Misol: sodiq mijoz</button></div>
+        </div>
+        <div class="card" id="result"><h3>Natija</h3><p class="sub">Chapdagi ma'lumotlarni kiriting</p></div>
+      </div>
+    </section>
+
+    <section class="page" id="p2">
+      <div class="card" style="flex:1">
+        <div class="filters">
+          <div class="seg" id="seg"><button data-g="Yuqori" class="on">Yuqori xavf</button><button data-g="O'rta">O'rta xavf</button><button data-g="Past">Past xavf</button></div>
+          <input type="text" id="q" placeholder="🔍 Mijoz ID bo'yicha qidirish" style="max-width:260px">
+          <span id="count" style="color:var(--muted);font-size:.84rem"></span>
+        </div>
+        <div class="scroll"><table id="tCust"></table></div>
+      </div>
+    </section>
+
+    <section class="page" id="p3">
+      <div class="help">Parametrlarni suring — kampaniya natijasi darhol qayta hisoblanadi. Grafikda nuqtaga bosing — chegara tanlanadi. Standart qiymatlar <b>taxminiy ssenariy</b>.</div>
+      <div class="eco">
+        <div class="card"><h3>Kampaniya natijasi</h3><p class="sub" id="ecoSub"></p><div class="eco-out" id="ecoOut"></div><div class="chart" id="cEco"></div></div>
+        <div class="card"><h3>Parametrlar</h3><p class="sub">O'z kompaniyangiz ko'rsatkichlarini kiriting</p>
+          <div class="slider"><label>Ketish ehtimoli chegarasi: <b id="thrV"></b></label><input type="range" id="thr" min="0.1" max="0.9" step="0.05" value="0.2"></div>
+          <div class="slider"><label>Mijoz qiymati davri (CLV): <b id="monV"></b> oy</label><input type="range" id="mon" min="6" max="48" step="6" value="24"></div>
+          <div class="slider"><label>Marja: <b id="marV"></b> %</label><input type="range" id="mar" min="10" max="60" step="5" value="30"></div>
+          <div class="slider"><label>Bir mijozga xarajat: <b id="costV"></b> $</label><input type="range" id="cost" min="5" max="100" step="5" value="25"></div>
+          <div class="slider"><label>Kampaniya muvaffaqiyati: <b id="sucV"></b> %</label><input type="range" id="suc" min="5" max="80" step="5" value="30"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="p4">
+      <div class="grid2" style="flex:1;min-height:0">
+        <div class="card"><h3>Modellar taqqoslovi (ROC-AUC)</h3><p class="sub">Test to'plami, 1 409 abonent · ustiga olib boring</p><div class="chart" id="cModels"></div></div>
+        <div class="card info"><h3>Metrikalar nimani bildiradi?</h3>
+          <p><b>ROC-AUC</b> — ketadigan va qoladigan mijozni ajratish qobiliyati (0,5 — tasodif, 1 — ideal).</p>
+          <p><b>Recall</b> — haqiqatan ketganlarning qancha qismi topildi.</p>
+          <p><b>Precision</b> — "ketadi" deganlarning qancha qismi haqiqatan ketdi.</p>
+          <p><b>Ma'lumot:</b> IBM Telco, 7 043 abonent, 30 belgi · NaN to'ldirildi, one-hot, StandardScaler.</p>
+          <p><b>Modellar:</b> LogReg, Random Forest, XGBoost, LightGBM (Optuna) · tushuntirish: SHAP.</p></div>
+      </div>
+      <div class="card" style="margin-top:14px"><table id="tModels"></table></div>
+    </section>
+    <section class="page" id="p5">
+      <div class="live-grid">
+        <div class="kpis" id="lKpis"></div>
+        <div class="card"><h3>Yangi kelgan abonentlar: xavf taqsimoti</h3><p class="sub" id="lSub"></p><div class="chart" id="cLiveDonut"></div></div>
+        <div class="card side-card">
+          <h3>📥 Yangi ma'lumot qo'shish</h3><p class="sub">Tizim faylni o'zi tozalaydi va har bir abonentni baholaydi</p>
+          <div class="drop" id="drop"><b>Abonentlar faylini shu yerga tashlang</b><br><span>yoki bosib tanlang (CSV, IBM Telco ustunlari)</span><input type="file" id="file" accept=".csv,.txt" hidden></div>
+          <button class="btn wide" id="demoBtn">▶ Demo</button>
+          <div class="folder">Yoki faylni papkaga tashlang — tizim har 10 soniyada o'zi tekshiradi:<br><code>Kod\data\yangi\</code></div>
+          <div class="state" id="lState"></div>
+          <button class="btn ghost wide" id="resetBtn">↺ Demoni boshidan boshlash</button>
+        </div>
+        <div class="card"><h3>🔥 Eng xavfli abonentlar</h3><p class="sub">Avtomatik baholangan · sabablari bilan</p><div class="scroll"><table id="tRisk"></table></div></div>
+        <div class="card"><h3>🧹 Avtomatik ishlov jurnali</h3><p class="sub">Har bir faylda nima tozalandi · haqiqiy natija bo'lsa — model aniqligi</p><div class="scroll"><table id="tLog"></table></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
